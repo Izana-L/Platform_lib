@@ -1,0 +1,11 @@
+@PACKAGE_INIT@
+
+# GLFW va incluida (Platform::glfw) y no asoma en los headers públicos: no hace falta
+# find_dependency(glfw3). Lo único que se busca en el sistema es la librería de hilos,
+# que GLFW enlaza.
+include(CMakeFindDependencyMacro)
+find_dependency(Threads)
+
+include("${CMAKE_CURRENT_LIST_DIR}/PlatformTargets.cmake")
+
+check_required_components(Platform)

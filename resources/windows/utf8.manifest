@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Página de códigos UTF-8 para todo el proceso (Windows 10 1903 o posterior): así el
+     fopen de las bibliotecas externas entiende las rutas de Platform. Solo funciona en un
+     ejecutable: cada .exe que use Platform lo añade a sus fuentes. -->
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+    </windowsSettings>
+  </application>
+</assembly>

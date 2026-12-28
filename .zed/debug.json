@@ -1,0 +1,15 @@
+// Depuración en Zed (command palette: "debugger: start"). Compila antes de arrancar;
+// la primera vez hay que haber ejecutado la tarea "Linux linux-debug: configurar".
+[
+  {
+    "label": "Depurar el sandbox",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "program": "$ZED_WORKTREE_ROOT/projects/out/build/linux-debug/Platform_Sandbox",
+    "build": {
+      "command": "cmake",
+      "args": ["--build", "projects/out/build/linux-debug"],
+      "cwd": "$ZED_WORKTREE_ROOT"
+    }
+  }
+]
