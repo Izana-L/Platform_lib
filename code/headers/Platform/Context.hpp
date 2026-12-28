@@ -26,6 +26,7 @@ namespace Platform
         ~Context();
 
     private:
+        friend class Window;
         struct Impl;
         std::unique_ptr<Impl> impl;
     };

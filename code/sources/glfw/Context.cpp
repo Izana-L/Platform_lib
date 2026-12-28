@@ -33,7 +33,7 @@ namespace Platform
 {
     Context::Context(const Context_options& _options)
     {
-        if (context_exists) throw std::logic_error("");
+        if (context_exists) throw std::logic_error("There is a Context a lived, delete the old Context");
         impl = std::make_unique<Impl>();
         impl->app_id = _options.app_id;
         glfwSetErrorCallback(On_glfw_error);
@@ -43,8 +43,8 @@ namespace Platform
         	const char* description = nullptr;
         	glfwGetError(&description);
         	if (description == nullptr)
-        		description = "motivo desconocido";
-        	throw std::runtime_error(std::string("No se pudo iniciar GLFW: ") + description);
+        		description = "unknown problem";
+        	throw std::runtime_error(std::string("GLFW  try to inicializate but : ") + description);
         }
         context_exists = true;
     }
