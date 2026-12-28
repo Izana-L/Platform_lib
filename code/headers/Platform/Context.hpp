@@ -1,20 +1,32 @@
 #pragma once
 
-
-
+#include <cstdint>
+#include <string>
+#include <memory>
 namespace Platform
 {
-    enum class Context_options
+    enum class Display_backend : std::uint8_t
     {
         Automatic,
+        Windows,
         X11,
-        Waland,
+        Wayland,
         Headless
+    };
+    struct Context_options
+    {
+        std::string app_id{};
+        Display_backend backend = Display_backend::Automatic;
     };
     class Context
     {
-        Context();
+    public:
+        explicit Context(const Context_options& _options = {});
         Context(const Context&) = delete;
-        Context(Context&&) noexcept = delete;
+        ~Context();
+
+    private:
+        struct Impl;
+        std::unique_ptr<Impl> impl;
     };
 }

@@ -32,7 +32,7 @@ namespace Platform
             return std::holds_alternative<Type>(data);
         }
         template <typename Type>
-        [[nodiscard]] const Type* Get_if<Type>() const noexcept
+        [[nodiscard]] const Type* Get_if() const noexcept
         {
             return std::get_if<Type>(&data);
         }
