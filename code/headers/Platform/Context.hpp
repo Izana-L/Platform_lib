@@ -1,8 +1,20 @@
 #pragma once
 
-// Pendiente, fase F1: Context y sus opciones. Arranca y apaga la biblioteca; es dueño de los eventos,
-// los monitores, los mandos y el portapapeles.
+
 
 namespace Platform
 {
+    enum class Context_options
+    {
+        Automatic,
+        X11,
+        Waland,
+        Headless
+    };
+    class Context
+    {
+        Context();
+        Context(const Context&) = delete;
+        Context(Context&&) noexcept = delete;
+    };
 }

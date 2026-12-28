@@ -1,7 +1,7 @@
 #pragma once
+#include <chrono>
 
-// Pendiente, fase F1 y F5: Clock::Now() (F1), Clock::Wait_until() y Frame_limiter (F5).
-
-namespace Platform
+namespace Platform::Clock
 {
+    [[nodiscard]] std::chrono::steady_clock::time_point Now() noexcept;
 }
