@@ -1,7 +1,9 @@
 // Platform_Sandbox: una demo por fase, para lo que hay que ver o tocar a mano.
 //
-//   Platform_Sandbox                  ejecuta la demo más reciente
-//   Platform_Sandbox --demo=<nombre>  ejecuta esa
+//   Platform_Sandbox                    ejecuta la demo más reciente
+//   Platform_Sandbox --demo=<nombre>    ejecuta esa
+//   Platform_Sandbox --display=wayland  usa Wayland (en Linux, si no se dice nada, X11)
+//   Platform_Sandbox --display=x11      usa X11
 //
 // Los argumentos se leen a mano hasta que exista Command_line (fase F7).
 
@@ -17,11 +19,11 @@ namespace
 	struct Demo
 	{
 		std::string_view name;
-		int (*run)();
+		int (*run)(Platform::Display_backend _backend);
 	};
 
 	// F0: los cuatro niveles de Log. En Windows, las tildes y los emojis se tienen que ver bien.
-	int Run_log_demo()
+	int Run_log_demo(Platform::Display_backend)
 	{
 		Platform::Log::Debug("Mensaje de depuración");
 		Platform::Log::Info("Texto en UTF-8: ñ á € 日本 😀");
@@ -31,11 +33,12 @@ namespace
 	}
 
 	// En Wayland una ventana no aparece hasta que se dibuja en ella, y eso llega con Vulkan (fase F2).
-	// Hasta entonces, en Linux la demo usa X11, que en un escritorio Wayland va por XWayland.
+	// Hasta entonces, en Linux se usa X11 si no se pide otra cosa con --display. En un escritorio
+	// Wayland va por XWayland.
 #ifdef _WIN32
-	constexpr auto window_demo_backend = Platform::Display_backend::Automatic;
+	constexpr auto default_backend = Platform::Display_backend::Automatic;
 #else
-	constexpr auto window_demo_backend = Platform::Display_backend::X11;
+	constexpr auto default_backend = Platform::Display_backend::X11;
 #endif
 
 	std::string Describe(const Platform::Event& _event)
@@ -61,9 +64,9 @@ namespace
 	// F1: la ventana y sus eventos, para lo que no se puede probar en Headless: cambiar el tamaño con
 	// el ratón, minimizar, llevarla a una pantalla con otra escala y cerrar con la X. Sin tocarla, el
 	// programa duerme. El contenido no importa: todavía no hay quien dibuje.
-	int Run_window_demo()
+	int Run_window_demo(const Platform::Display_backend _backend)
 	{
-		Platform::Context context({ .app_id = "Platform_Sandbox", .backend = window_demo_backend });
+		Platform::Context context({ .app_id = "Platform_Sandbox", .backend = _backend });
 		Platform::Window window(context, { .title = "Platform_Sandbox" });
 		window.Show();
 
@@ -97,13 +100,28 @@ namespace
 int main(const int argc, char** const argv)
 {
 	constexpr std::string_view demo_option = "--demo=";
+	constexpr std::string_view display_option = "--display=";
 
 	std::string_view name = std::rbegin(demos)->name;
+	Platform::Display_backend backend = default_backend;
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::string_view argument = argv[index];
 		if (argument.starts_with(demo_option))
 			name = argument.substr(demo_option.size());
+		else if (argument.starts_with(display_option))
+		{
+			const std::string_view display = argument.substr(display_option.size());
+			if (display == "wayland")
+				backend = Platform::Display_backend::Wayland;
+			else if (display == "x11")
+				backend = Platform::Display_backend::X11;
+			else
+			{
+				Platform::Log::Error(std::format("No existe el display '{}'. Hay estos: wayland x11", display));
+				return 1;
+			}
+		}
 	}
 
 	try
@@ -111,7 +129,7 @@ int main(const int argc, char** const argv)
 		for (const Demo& demo : demos)
 		{
 			if (demo.name == name)
-				return demo.run();
+				return demo.run(backend);
 		}
 	}
 	catch (const std::exception& error)
