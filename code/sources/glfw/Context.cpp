@@ -44,7 +44,7 @@ namespace Platform
         	const char* description = nullptr;
         	glfwGetError(&description);
         	if (description == nullptr)
-        		description = "unknown problem";
+        		description = "unknown error";
         	throw std::runtime_error(std::string("Failed to initialize GLFW:  ") + description);
         }
         context_exists = true;

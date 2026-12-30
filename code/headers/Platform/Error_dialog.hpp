@@ -1,7 +1,7 @@
 #pragma once
 
-// Pendiente, fase F1: Show_error_dialog(), que funciona sin ventana ni Context.
-
+#include <string>
 namespace Platform
 {
+    void Show_error_dialog(const std::string& _title, const std::string& _message);
 }
