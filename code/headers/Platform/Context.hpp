@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <string>
 #include <memory>
+#include <span>
+#include <chrono>
 #include <Platform/Event.hpp>
 namespace Platform
 {

@@ -15,7 +15,7 @@ namespace Platform
 
       void Check_thread() const noexcept
       {
-          assert(std::this_thread::get_id() == owner_thread && "Window must only be used from the thread that created it");
+          assert(std::this_thread::get_id() == owner_thread && "Context must only be used from the thread that created it");
       }
   };
 }

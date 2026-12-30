@@ -3,6 +3,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <algorithm>
 #include "glfw/Context_impl.hpp"
 #include <glfw/Glfw_config.hpp>
 namespace
@@ -67,7 +68,7 @@ namespace Platform
             glfwPollEvents();
         else
             glfwWaitEvents();
-        return  impl->event_queue.Swap();
+        return impl->event_queue.Swap();
     }
     std::span<const Event> Context::Wait_events(std::chrono::duration<double> _timeout)
     {
@@ -76,6 +77,6 @@ namespace Platform
             glfwPollEvents();
         else
             glfwWaitEventsTimeout(std::max(0.0, _timeout.count()));
-        return  impl->event_queue.Swap();
+        return impl->event_queue.Swap();
     }
 }
