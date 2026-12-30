@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <memory>
+#include <Platform/Event.hpp>
 namespace Platform
 {
     enum class Display_backend : std::uint8_t
@@ -25,6 +26,9 @@ namespace Platform
         Context(const Context&) = delete;
         ~Context();
 
+       [[nodiscard]] std::span<const Event> Pump_events();
+       [[nodiscard]] std::span<const Event> Wait_events();
+       [[nodiscard]] std::span<const Event> Wait_events(std::chrono::duration<double> _timeout);
     private:
         friend class Window;
         struct Impl;

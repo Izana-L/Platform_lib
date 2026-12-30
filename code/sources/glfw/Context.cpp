@@ -33,7 +33,7 @@ namespace Platform
 {
     Context::Context(const Context_options& _options)
     {
-        if (context_exists) throw std::logic_error("There is a Context a lived, delete the old Context");
+        if (context_exists) throw std::logic_error("Only one Context can exist at a time");
         impl = std::make_unique<Impl>();
         impl->app_id = _options.app_id;
         glfwSetErrorCallback(On_glfw_error);
@@ -44,13 +44,38 @@ namespace Platform
         	glfwGetError(&description);
         	if (description == nullptr)
         		description = "unknown problem";
-        	throw std::runtime_error(std::string("GLFW  try to inicializate but : ") + description);
+        	throw std::runtime_error(std::string("Failed to initialize GLFW:  ") + description);
         }
         context_exists = true;
     }
     Context::~Context()
     {
+        impl->Check_thread();
         glfwTerminate();
         context_exists = false;
+    }
+    std::span<const Event> Context::Pump_events()
+    {
+        impl->Check_thread();
+        glfwPollEvents();
+        return impl->event_queue.Swap();
+    }
+    std::span<const Event> Context::Wait_events()
+    {
+        impl->Check_thread();
+        if (impl->event_queue.Has_pending())
+            glfwPollEvents();
+        else
+            glfwWaitEvents();
+        return  impl->event_queue.Swap();
+    }
+    std::span<const Event> Context::Wait_events(std::chrono::duration<double> _timeout)
+    {
+        impl->Check_thread();
+        if (impl->event_queue.Has_pending())
+            glfwPollEvents();
+        else
+            glfwWaitEventsTimeout(std::max(0.0, _timeout.count()));
+        return  impl->event_queue.Swap();
     }
 }

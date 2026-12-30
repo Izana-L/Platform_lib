@@ -65,10 +65,11 @@ namespace Platform
     Window::Window(Context& _context, const Window_options& _options)
         : impl(std::make_unique<Impl>())
     {
+        _context.impl->Check_thread();
         const auto width = To_glfw_length(_options.size.width);
         const auto height = To_glfw_length(_options.size.height);
         if (!width || !height)
-            throw std::invalid_argument("No se pudo crear la ventana: el tamaño no es válido");
+            throw std::invalid_argument("Invalid window size: width and height must be between 1 and 32767");
 
         glfwDefaultWindowHints();
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API); // Sin OpenGL: dibuja Vulkan.
@@ -93,8 +94,8 @@ namespace Platform
             const char* description = nullptr;
             glfwGetError(&description);
             if (description == nullptr)
-                description = "motivo desconocido";
-            throw std::runtime_error(std::string("No se pudo crear la ventana: ") + description);
+                description = "unknown error";
+            throw std::runtime_error(std::string("Failed to create window: ") + description);
         }
 
         glfwSetWindowUserPointer(impl->handle, &_context.impl->event_queue);

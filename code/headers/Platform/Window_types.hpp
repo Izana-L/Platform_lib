@@ -12,5 +12,6 @@ namespace Platform
     {
        double width = 0.0;
        double height = 0.0;
+       bool operator==(const Logical_size&) const = default;
     };
 }
