@@ -2,7 +2,7 @@
 //
 //   Platform_Sandbox                    ejecuta la demo más reciente
 //   Platform_Sandbox --demo=<nombre>    ejecuta esa
-//   Platform_Sandbox --display=wayland  usa Wayland (en Linux, si no se dice nada, X11)
+//   Platform_Sandbox --display=wayland  usa Wayland (si no se dice nada, el sistema de la sesión)
 //   Platform_Sandbox --display=x11      usa X11
 //
 // Los argumentos se leen a mano hasta que exista Command_line (fase F7).
@@ -13,6 +13,7 @@
 #include <string>
 #include <string_view>
 #include <Platform/Platform.hpp>
+#include "Vulkan_demo.hpp"
 
 namespace
 {
@@ -31,15 +32,6 @@ namespace
 		Platform::Log::Error("Error de mentira: todo va bien");
 		return 0;
 	}
-
-	// En Wayland una ventana no aparece hasta que se dibuja en ella, y eso llega con Vulkan (fase F2).
-	// Hasta entonces, en Linux se usa X11 si no se pide otra cosa con --display. En un escritorio
-	// Wayland va por XWayland.
-#ifdef _WIN32
-	constexpr auto default_backend = Platform::Display_backend::Automatic;
-#else
-	constexpr auto default_backend = Platform::Display_backend::X11;
-#endif
 
 	std::string Describe(const Platform::Event& _event)
 	{
@@ -63,7 +55,7 @@ namespace
 
 	// F1: la ventana y sus eventos, para lo que no se puede probar en Headless: cambiar el tamaño con
 	// el ratón, minimizar, llevarla a una pantalla con otra escala y cerrar con la X. Sin tocarla, el
-	// programa duerme. El contenido no importa: todavía no hay quien dibuje.
+	// programa duerme. No dibuja nada, así que en Wayland no se ve: allí hace falta --display=x11.
 	int Run_window_demo(const Platform::Display_backend _backend)
 	{
 		Platform::Context context({ .app_id = "Platform_Sandbox", .backend = _backend });
@@ -94,6 +86,7 @@ namespace
 	constexpr Demo demos[] = {
 		{ "log", Run_log_demo },
 		{ "window", Run_window_demo },
+		{ "vulkan", Run_vulkan_demo },
 	};
 }
 
@@ -103,7 +96,7 @@ int main(const int argc, char** const argv)
 	constexpr std::string_view display_option = "--display=";
 
 	std::string_view name = std::rbegin(demos)->name;
-	Platform::Display_backend backend = default_backend;
+	auto backend = Platform::Display_backend::Automatic;
 	for (int index = 1; index < argc; ++index)
 	{
 		const std::string_view argument = argv[index];

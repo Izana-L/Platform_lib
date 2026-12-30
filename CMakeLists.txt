@@ -127,9 +127,19 @@ if(PLATFORM_BUILD_TESTS)
 endif()
 
 if(PLATFORM_BUILD_SANDBOX)
+  # volk 1.4.370 (vulkan-sdk-1.4.370.0), la misma versión que las cabeceras de Vulkan. Carga
+  # Vulkan al ejecutar: para compilar no hace falta el SDK. La biblioteca no lo necesita.
+  add_library(Platform_volk STATIC lib/volk/volk.c)
+  target_include_directories(Platform_volk SYSTEM PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/lib/volk)
+  target_link_libraries(Platform_volk PUBLIC Platform_vulkan ${CMAKE_DL_LIBS})
+
   add_executable(Platform_Sandbox ${SANDBOX_SOURCES} ${PLATFORM_MANIFEST})
-  target_link_libraries(Platform_Sandbox PRIVATE Platform)
+  target_link_libraries(Platform_Sandbox PRIVATE Platform Platform_volk)
   Platform_set_warnings(Platform_Sandbox)
+  # Las estructuras de Vulkan tienen muchos campos, y los que no se escriben quedan a cero.
+  if(NOT MSVC)
+    target_compile_options(Platform_Sandbox PRIVATE -Wno-missing-field-initializers)
+  endif()
 endif()
 
 if(PLATFORM_INSTALL)

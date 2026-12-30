@@ -16,10 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Paquetes que necesita GLFW
+      # Los de GLFW para compilar, y Vulkan para los tests. Estas máquinas no tienen tarjeta
+      # gráfica: mesa-vulkan-drivers trae un driver que lo ejecuta todo en el procesador.
+      - name: Paquetes que necesitan GLFW y Vulkan
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libwayland-dev libxkbcommon-dev xorg-dev
+          sudo apt-get install -y ninja-build libwayland-dev libxkbcommon-dev xorg-dev libvulkan1 mesa-vulkan-drivers
 
       - name: Configurar
         run: cmake --preset ${{ matrix.preset }} -DPLATFORM_WARNINGS_AS_ERRORS=ON
