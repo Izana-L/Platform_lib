@@ -29,6 +29,18 @@ namespace
     	}
     	return GLFW_ANY_PLATFORM;
     }
+    Platform::Display_backend To_Display_backend(const int _Platform) noexcept
+    {
+    	switch (_Platform)
+    	{
+    		case GLFW_ANY_PLATFORM: return Platform::Display_backend::Automatic;
+    		case GLFW_PLATFORM_WIN32: return Platform::Display_backend::Windows;
+    		case GLFW_PLATFORM_X11: return Platform::Display_backend::X11;
+    		case GLFW_PLATFORM_WAYLAND: return Platform::Display_backend::Wayland;
+    		case GLFW_PLATFORM_NULL: return Platform::Display_backend::Headless;
+    	}
+    	return Platform::Display_backend::Automatic;
+    }
 }
 namespace Platform
 {
@@ -45,7 +57,7 @@ namespace Platform
         	glfwGetError(&description);
         	if (description == nullptr)
         		description = "unknown error";
-        	throw std::runtime_error(std::string("Failed to initialize GLFW:  ") + description);
+        	throw std::runtime_error(std::string("Failed to initialize GLFW: ") + description);
         }
         context_exists = true;
     }
@@ -78,5 +90,10 @@ namespace Platform
         else
             glfwWaitEventsTimeout(std::max(0.0, _timeout.count()));
         return impl->event_queue.Swap();
+    }
+    Display_backend Context::Get_display_backend() const
+    {
+        impl->Check_thread();
+        return To_Display_backend(glfwGetPlatform());
     }
 }

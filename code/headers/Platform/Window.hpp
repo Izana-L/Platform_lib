@@ -3,7 +3,10 @@
 #include <memory>
 #include <string>
 #include <Platform/Window_types.hpp>
-
+namespace Platform::detail
+{
+    struct Vulkan_access;
+}
 namespace Platform
 {
     class Context;
@@ -36,6 +39,7 @@ namespace Platform
         [[nodiscard]] bool Has_drawable_area() const;
 
     private:
+        friend struct detail::Vulkan_access;
         struct Impl;
         std::unique_ptr<Impl> impl;
     };
